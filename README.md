@@ -163,6 +163,22 @@ A high coverage number is not a replacement for code review or integration/end-t
 
 Project that unit tests are performed on is [`BioStock`](https://github.com/FatihTheDev/biostock)
 
+## API Tests
+
+API under test: `http://localhost:3000/api/v1` (Gitea REST API). Playwright's `request` client runs the tests in `api/tests/` — no browser needed.
+
+Setup:
+1. Install Node.js 22 or newer
+2. Start Gitea using the Docker setup above
+3. `cd api && npm ci`
+4. `cp .env.example .env`, then fill in `GITEA_TOKEN` (generate one in Gitea under **Settings → Applications**)
+
+Run all tests: `cd api && npm test` (or `npx playwright test`)  
+Check independence: `cd api && npx playwright test --repeat-each=3`  
+Open the report: `cd api && npx playwright show-report`
+
+Coverage: status codes, response bodies, invalid input, missing authorization, not found, and a create-read-update-delete flow with clean-up. Three tests are marked `test.fail()` with BUG-01, BUG-02 and BUG-03 — they document real defects found in Gitea and are expected to fail. Secrets are never committed: `.env` is gitignored and `.env.example` only lists the variable names.
+
 ## How to Contribute
 
 1. **Fork & branch** - Fork this repo and create a branch: `git checkout -b your-branch-name`
