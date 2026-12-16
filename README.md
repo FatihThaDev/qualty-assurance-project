@@ -16,7 +16,8 @@ Before getting started, make sure you have the following installed:
 |---|---|---|
 | [Git](https://git-scm.com/) | 2.x+ | For cloning and version control |
 | [Docker](https://www.docker.com/) | Latest stable | Used to run Gitea |
-| `curl` | Any | For the API test cases and health check |
+| [Node.js](https://nodejs.org/) | 22+ | Only needed for the automated API/E2E tests (includes `npm`) |
+| `curl` | Any | For the health check |
 
 ## Setup & Installation
 
@@ -56,9 +57,26 @@ curl -s http://localhost:3000/api/v1/version
 
 You should get a JSON response with the Gitea version.
 
-**4. Run the tests:**
+**4. Create the test user and test data:**
 
-The test cases in `docs/manual-test-cases/` create their own test data as they run (`testuser`, `test-repo`, an issue, and a pull request), so no manual seeding is needed. For the two API test cases, log in as `testuser` and generate a token in **Settings → Applications**.
+The automated tests expect a normal test user (separate from the admin account you created in the installer).
+
+1. Open [http://localhost:3000/user/sign_up](http://localhost:3000/user/sign_up) and register:
+   - **Username:** `testuser`
+   - **Password:** `Secret123` (or your own - if you change it, also update `e2e/.env` / `api/.env`)
+   - Use any email address
+2. For the **API tests**, while logged in as `testuser`:
+   - Create a repository named `test-repo` (click **+ => New Repository**, check **Initialize Repository**)
+   - Create one issue in `test-repo` (Issues => New Issue) so issue `#1` exists
+   - Generate an API token in **Settings => Applications => Generate Token** and copy it (Gitea shows it only once)
+3. The manual test cases in `docs/manual-test-cases/` also create this data as you follow them (TC-01 creates `testuser`, TC-05 creates `test-repo`, TC-08 creates an issue).
+
+### Start / stop the container
+
+```bash
+docker stop gitea-sut        # stop
+docker start gitea-sut       # start again (data is kept)
+```
 
 ### Reset for a clean slate
 
@@ -68,7 +86,7 @@ Between test runs you can wipe everything and start fresh:
 docker stop gitea-sut && docker rm gitea-sut && docker volume rm gitea-data
 ```
 
-Then repeat the setup above.
+Then repeat the setup above (installer + test user/data).
 
 ### Option B: Prebuilt Binary
 
@@ -165,19 +183,35 @@ Project that unit tests are performed on is [`BioStock`](https://github.com/Fati
 
 ## API Tests
 
-API under test: `http://localhost:3000/api/v1` (Gitea REST API). Playwright's `request` client runs the tests in `api/tests/` — no browser needed.
+API under test: `http://localhost:3000/api/v1` (Gitea REST API). Playwright's `request` client runs the tests in `api/tests/` - no browser needed.
 
 Setup:
-1. Install Node.js 22 or newer
-2. Start Gitea using the Docker setup above
-3. `cd api && npm ci`
-4. `cp .env.example .env`, then fill in `GITEA_TOKEN` (generate one in Gitea under **Settings → Applications**)
+1. Start Gitea and make sure `testuser` exists with `test-repo` and at least one issue (see "Create the test user and test data" above)
+2. `cd api && npm ci`
+3. `cp .env.example .env`, then fill in `GITEA_TOKEN` (the token you generated for `testuser`). Keep `GITEA_USER=testuser`, `GITEA_REPO=test-repo`, `GITEA_ISSUE=1` unless you changed them.
 
 Run all tests: `cd api && npm test` (or `npx playwright test`)  
 Check independence: `cd api && npx playwright test --repeat-each=3`  
 Open the report: `cd api && npx playwright show-report`
 
-Coverage: status codes, response bodies, invalid input, missing authorization, not found, and a create-read-update-delete flow with clean-up. Three tests are marked `test.fail()` with BUG-01, BUG-02 and BUG-03 — they document real defects found in Gitea and are expected to fail. Secrets are never committed: `.env` is gitignored and `.env.example` only lists the variable names.
+Coverage: status codes, response bodies, invalid input, missing authorization, not found, and a create-read-update-delete flow with clean-up. Three tests are marked `test.fail()` with BUG-01, BUG-02 and BUG-03 - they document real defects found in Gitea and are expected to fail.
+
+## End-to-End (UI) Tests
+
+UI tests are in `e2e/` (Playwright + TypeScript). They run against a local Gitea instance in two browsers (Chromium and Firefox).
+
+Setup:
+1. Start Gitea and make sure the test user exists (`testuser` / `Secret123`) - see "Create the test user and test data" above
+2. `cd e2e && npm ci`
+3. `npx playwright install chromium firefox`
+4. `cp .env.example .env` and adjust values if needed (must match the test user's credentials)
+
+Run smoke tests: `cd e2e && npx playwright test --grep @smoke`  
+Run regression tests: `cd e2e && npx playwright test --grep @regression`  
+Run all: `cd e2e && npm test`  
+Open report: `cd e2e && npx playwright show-report`
+
+Notes: tests are tagged `@smoke` / `@regression`, use page objects + fixtures, create their own test data (throwaway repos) and clean up after themselves. Traces and screenshots are kept on failure.
 
 ## How to Contribute
 
