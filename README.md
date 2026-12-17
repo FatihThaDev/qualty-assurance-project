@@ -28,7 +28,7 @@ The SUT runs in Docker with a single command. No Gitea source code, Go toolchain
 **1. Start Gitea:**
 
 ```bash
-docker run -d --name gitea-sut -p 3000:3000 -v gitea-data:/data gitea/gitea:latest
+docker run -d --name gitea-sut -p 3000:3000 -v gitea-data:/data gitea/gitea:28.4.0
 ```
 
 What each part does:
