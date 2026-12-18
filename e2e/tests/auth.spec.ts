@@ -5,7 +5,8 @@ test.describe('Authentication', () => {
     await loginPage.goto();
     await loginPage.login(testUser.username, testUser.password);
 
-    await expect(page).not.toHaveURL(/\/user\/login/);
+    await page.waitForURL('/', { waitUntil: 'commit' });
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
   });
 
   test('REG-03 user cannot log in with an invalid password', { tag: '@regression' }, async ({ loginPage, page }) => {
@@ -17,7 +18,7 @@ test.describe('Authentication', () => {
   });
 
   test('REG-04 user can log out', { tag: '@smoke' }, async ({ loggedInPage }) => {
-    await loggedInPage.goto('/user/logout');
+    await loggedInPage.goto('/user/logout', { waitUntil: 'commit' });
 
     await expect(loggedInPage.getByRole('link', { name: 'Sign In' })).toBeVisible();
   });

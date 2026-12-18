@@ -10,11 +10,11 @@ export class ProfilePage {
   }
 
   async gotoProfile(username: string) {
-    await this.page.goto(`/${username}`);
+    await this.page.goto(`/${username}`, { waitUntil: 'domcontentloaded' });
   }
 
   async gotoSettings() {
-    await this.page.goto('/user/settings');
+    await this.page.goto('/user/settings', { waitUntil: 'domcontentloaded' });
   }
 
   async updateFullName(name: string) {

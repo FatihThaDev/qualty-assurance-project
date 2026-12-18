@@ -1,4 +1,4 @@
-import { test, expect, testUser, uniqueName } from './fixtures';
+import { test, expect, testUser, testRepo, uniqueName } from './fixtures';
 import { RepoPage } from './pages/RepoPage';
 
 test.describe('Repositories', () => {
@@ -9,25 +9,26 @@ test.describe('Repositories', () => {
     await repoPage.gotoNewRepo();
     await repoPage.createRepo(name);
 
-    await expect(loggedInPage).toHaveURL(new RegExp(`/${testUser.username}/${name}`));
+    await loggedInPage.waitForURL(new RegExp(`/${testUser.username}/${name}$`), { waitUntil: 'domcontentloaded' });
+    await expect(loggedInPage.getByRole('heading', { name, level: 1 })).toBeVisible();
 
-    // Clean up the repo created by this test.
     await loggedInPage.request.delete(`/api/v1/repos/${testUser.username}/${name}`);
   });
 
-  test('REG-06 repository page shows clone URL', { tag: '@smoke' }, async ({ loggedInPage, repoName }) => {
-    await loggedInPage.goto(`/${testUser.username}/${repoName}`);
+  test('REG-06 repository page shows clone URL', { tag: '@smoke' }, async ({ loggedInPage }) => {
+    await loggedInPage.goto(`/${testUser.username}/${testRepo}`, { waitUntil: 'domcontentloaded' });
 
-    await expect(loggedInPage.locator('#repo-clone-url')).toHaveValue(
-      new RegExp(`/${testUser.username}/${repoName}\\.git$`)
+    await loggedInPage.getByRole('button', { name: 'Code' }).click();
+    await expect(loggedInPage.locator('.repo-clone-url')).toHaveValue(
+      new RegExp(`/${testUser.username}/${testRepo}\\.git$`)
     );
   });
 
-  test('REG-07 user cannot create a repository with a duplicate name', { tag: '@regression' }, async ({ loggedInPage, repoName }) => {
+  test('REG-07 user cannot create a repository with a duplicate name', { tag: '@regression' }, async ({ loggedInPage }) => {
     const repoPage = new RepoPage(loggedInPage);
 
     await repoPage.gotoNewRepo();
-    await repoPage.createRepo(repoName);
+    await repoPage.createRepo(testRepo);
 
     await expect(repoPage.errorMessage).toBeVisible();
   });

@@ -4,10 +4,16 @@ try { process.loadEnvFile(); } catch { /* no .env file */ }
 
 const baseURL = process.env.BASE_URL ?? 'http://localhost:3000';
 
+// Gitea on this machine needs more headroom than Playwright's 30s default.
+const timeout = 90_000;
+
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1,
   retries: 0,
+  timeout,
+  expect: { timeout: 15_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,

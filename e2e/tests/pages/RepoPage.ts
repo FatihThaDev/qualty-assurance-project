@@ -6,11 +6,12 @@ export class RepoPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.errorMessage = page.locator('.ui.negative.message');
+    // Unique, user-facing error (Gitea also has hidden error elements).
+    this.errorMessage = page.getByText('The repository name is already used.');
   }
 
   async gotoNewRepo() {
-    await this.page.goto('/repo/create');
+    await this.page.goto('/repo/create', { waitUntil: 'domcontentloaded' });
   }
 
   async createRepo(name: string) {
@@ -19,6 +20,7 @@ export class RepoPage {
     if (!(await checkbox.isChecked())) {
       await checkbox.check();
     }
-    await this.page.getByRole('button', { name: 'Create Repository' }).click();
+    // Don't wait for Gitea's full post-submit navigation; tests assert the result.
+    await this.page.getByRole('button', { name: 'Create Repository' }).click({ noWaitAfter: true });
   }
 }

@@ -3,7 +3,9 @@ export const testUser = {
   password: process.env.GITEA_PASSWORD ?? 'Secret123',
 };
 
-// Simple unique name so repeated runs don't clash.
-export function uniqueName(prefix = 'repo') {
+// Seeded in the README setup, so tests don't need to create it themselves.
+export const testRepo = process.env.GITEA_REPO ?? 'test-repo';
+
+export function uniqueName(prefix = 'issue') {
   return `${prefix}-${Date.now()}`;
 }
