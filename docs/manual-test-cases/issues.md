@@ -23,7 +23,7 @@
 | 2 | Click the issue | Title, description and details are displayed |
 | 3 | Write a comment in the comment box and click **Comment** | The comment appears in the issue timeline |
 
-**Result:** Not executed, **Date:** -, **Bug ID:** -
+**Result:** Pass, **Date:** 2026-11-20, **Bug ID:** -
 
 ## TC-10: Create an issue with an empty title
 

@@ -6,7 +6,6 @@ export class LoginPage {
 
   constructor(page: Page) {
     this.page = page;
-    // Unique, user-facing error (Gitea also has hidden error elements).
     this.errorMessage = page.getByText('Username or password is incorrect.');
   }
 
@@ -15,8 +14,8 @@ export class LoginPage {
   }
 
   async login(username: string, password: string) {
-    await this.page.locator('#user_name').fill(username);
-    await this.page.locator('#password').fill(password);
+    await this.page.getByLabel('Username or Email Address').fill(username);
+    await this.page.getByLabel('Password').fill(password);
     await this.page.getByRole('button', { name: 'Sign In' }).click({ noWaitAfter: true });
   }
 }

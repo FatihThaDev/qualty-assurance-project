@@ -13,7 +13,6 @@ type Fixtures = {
   profilePage: ProfilePage;
   loggedInPage: import('@playwright/test').Page;
 };
-
 export const test = base.extend<Fixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));

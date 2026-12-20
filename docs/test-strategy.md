@@ -22,8 +22,18 @@
 |---|---|---|
 | Manual | Markdown test cases | Core functionality checks |
 | API | Playwright | Test Gitea REST API endpoints |
-| E2E/UI | Playwright (TypeScript) | Test user flows through browser |
-| Unit | BioStock repo (linked in README) | Isolated component tests |
+| E2E/UI | Playwright | Test user flows through browser |
+| Unit | Vitest | Isolated component tests for BioStock |
+
+## Test Design Techniques
+
+API tests use:
+- **Equivalence partitioning:** valid requests, invalid resources (404), missing/invalid auth, invalid field formats/patterns.
+- **Boundary value analysis:** 255-char issue title (valid boundary) and 256-char issue title (over-max boundary).
+- **Error guessing:** whitespace-only fields, empty strings, invalid colors, duplicate resources.
+- **State/flow testing:** create -> read -> update -> delete -> verify deleted.
+
+Defect tests are marked with `test.fail()` and a bug id. Gitea defects currently covered: BUG-01 (whitespace-only issue title), BUG-02 (whitespace-only comment body), BUG-03 (256-char issue title accepted/truncated), BUG-04 (whitespace-only label name), and BUG-05 (whitespace-only milestone title).
 
 ## Test Data and Environment
 

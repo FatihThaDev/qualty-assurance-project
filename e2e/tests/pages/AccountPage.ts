@@ -9,8 +9,8 @@ export class AccountPage {
 
   async login(username: string, password: string) {
     await this.page.goto('/user/login', { waitUntil: 'domcontentloaded' });
-    await this.page.locator('#user_name').fill(username);
-    await this.page.locator('#password').fill(password);
+    await this.page.getByLabel('Username or Email Address').fill(username);
+    await this.page.getByLabel('Password').fill(password);
 
     await Promise.all([
       this.page.waitForURL('/', { waitUntil: 'commit' }),

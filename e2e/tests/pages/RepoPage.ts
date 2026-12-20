@@ -15,12 +15,12 @@ export class RepoPage {
   }
 
   async createRepo(name: string) {
-    await this.page.locator('#repo_name').fill(name);
+    await this.page.getByLabel('Repository Name').fill(name);
+    // CSS selector fallback: Gitea's auto-init checkbox has no stable role/label.
     const checkbox = this.page.locator('input[name="auto_init"]');
     if (!(await checkbox.isChecked())) {
       await checkbox.check();
     }
-    // Don't wait for Gitea's full post-submit navigation; tests assert the result.
     await this.page.getByRole('button', { name: 'Create Repository' }).click({ noWaitAfter: true });
   }
 }

@@ -65,10 +65,10 @@ The automated tests expect a normal test user (separate from the admin account y
    - **Username:** `testuser`
    - **Password:** `Secret123` (or your own - if you change it, also update `e2e/.env` / `api/.env`)
    - Use any email address
-2. For the **API tests**, while logged in as `testuser`:
-   - Create a repository named `test-repo` (click **+ => New Repository**, check **Initialize Repository**)
-   - Create one issue in `test-repo` (Issues => New Issue) so issue `#1` exists
-   - Generate an API token in **Settings => Applications => Generate Token** and copy it (Gitea shows it only once)
+2. For the **API and E2E tests**, while logged in as `testuser`:
+   - Create a repository named `test-repo` (click **+ => New Repository**, check **Initialize Repository**). Both API and UI tests use this repo.
+   - Create one issue in `test-repo` (Issues => New Issue) so issue `#1` exists (required by the API tests)
+   - Generate an API token in **Settings => Applications => Generate Token** and copy it (required by the API tests; Gitea shows it only once)
 3. The manual test cases in `docs/manual-test-cases/` also create this data as you follow them (TC-01 creates `testuser`, TC-05 creates `test-repo`, TC-08 creates an issue).
 
 ### Start / stop the container
@@ -102,7 +102,7 @@ If you don't want to use Docker:
 
 - Test strategy: `docs/test-strategy.md`
 - Regression suite: `docs/regression-suite.md`
-- Manual test cases: `docs/manual-test-cases/` (results are recorded in each file)
+- Manual test cases: `docs/manual-test-cases/` (results are recorded in each file). All 15 manual cases passed, so no bug IDs are linked in the manual results. Defects were found during API testing and are reported in `/bugs/`.
 - Bug reports: `bugs/`
 
 ## Quick Health Check
@@ -194,24 +194,24 @@ Run all tests: `cd api && npm test` (or `npx playwright test`)
 Check independence: `cd api && npx playwright test --repeat-each=3`  
 Open the report: `cd api && npx playwright show-report`
 
-Coverage: status codes, response bodies, invalid input, missing authorization, not found, and a create-read-update-delete flow with clean-up. Three tests are marked `test.fail()` with BUG-01, BUG-02 and BUG-03 - they document real defects found in Gitea and are expected to fail.
+Coverage: status codes, response bodies, invalid input, invalid authorization, not found, valid/invalid boundary values, and a create-read-update-delete flow with clean-up. Five tests are marked `test.fail()` with BUG-01 to BUG-05; they document real Gitea defects and are expected to fail. The test cases use equivalence partitioning (valid, invalid, auth, not-found classes), boundary value analysis (255-char valid title and 256-char over-max title), and error guessing (whitespace-only fields, empty strings).
 
 ## End-to-End (UI) Tests
 
 UI tests are in `e2e/` (Playwright + TypeScript). They run against a local Gitea instance in two browsers (Chromium and Firefox).
 
 Setup:
-1. Start Gitea and make sure the test user exists (`testuser` / `Secret123`) - see "Create the test user and test data" above
+1. Start Gitea, then complete "Create the test user and test data" above: register `testuser` and create `test-repo`. The UI tests use this existing repo; they do not create it.
 2. `cd e2e && npm ci`
 3. `npx playwright install chromium firefox`
-4. `cp .env.example .env` and adjust values if needed (must match the test user's credentials)
+4. `cp .env.example .env` and adjust values if needed (must match the test user's credentials and `GITEA_REPO` must match the repo you created)
 
 Run smoke tests: `cd e2e && npx playwright test --grep @smoke`  
 Run regression tests: `cd e2e && npx playwright test --grep @regression`  
 Run all: `cd e2e && npm test`  
 Open report: `cd e2e && npx playwright show-report`
 
-Notes: tests are tagged `@smoke` / `@regression`, use page objects + fixtures, create their own test data (throwaway repos) and clean up after themselves. Traces and screenshots are kept on failure.
+Notes: tests are tagged `@smoke` / `@regression`, use page objects + fixtures, and run in Chromium and Firefox. Most UI tests use the seeded `test-repo`; REG-05 creates and deletes its own throwaway repo. Traces and screenshots are kept on failure. Locators prefer `getByRole`/`getByLabel`; CSS selectors are used only when Gitea does not expose a stable role or label.
 
 ## How to Contribute
 

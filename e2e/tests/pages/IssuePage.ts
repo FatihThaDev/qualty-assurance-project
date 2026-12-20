@@ -8,7 +8,6 @@ export class IssuePage {
   constructor(page: Page) {
     this.page = page;
     this.title = page.getByRole('heading', { level: 1 });
-    // Gitea has hidden textareas too; use the user-facing label.
     this.body = page.getByRole('textbox', { name: 'Leave a comment' });
   }
 
@@ -17,9 +16,8 @@ export class IssuePage {
   }
 
   async createIssue(title: string, body = 'Issue created by e2e test') {
-    await this.page.locator('input[name="title"]').fill(title);
+    await this.page.getByRole('textbox', { name: 'Title' }).fill(title);
     await this.body.fill(body);
-    // Don't wait for Gitea's full post-submit navigation; tests assert the result.
     await this.page.getByRole('button', { name: 'Create Issue' }).click({ noWaitAfter: true });
   }
 

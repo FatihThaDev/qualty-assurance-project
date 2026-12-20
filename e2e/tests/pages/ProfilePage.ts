@@ -6,6 +6,7 @@ export class ProfilePage {
 
   constructor(page: Page) {
     this.page = page;
+    // CSS selector fallback: success banner has no stable role/label in Gitea.
     this.successMessage = page.locator('.ui.positive.message');
   }
 
@@ -18,7 +19,7 @@ export class ProfilePage {
   }
 
   async updateFullName(name: string) {
-    await this.page.locator('#full_name').fill(name);
+    await this.page.getByLabel('Full name').fill(name);
     await this.page.getByRole('button', { name: 'Update Profile' }).click();
   }
 }

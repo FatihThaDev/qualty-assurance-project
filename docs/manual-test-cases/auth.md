@@ -28,7 +28,7 @@
 
 ## TC-03: Log out
 
-- **Regression ID:** REG-03
+- **Regression ID:** REG-04
 - **Type:** Positive
 
 | # | Action | Expected Result |
@@ -40,7 +40,7 @@
 
 ## TC-04: Log in with an invalid password
 
-- **Regression ID:** REG-04
+- **Regression ID:** REG-03
 - **Type:** Negative
 
 | # | Action | Expected Result |

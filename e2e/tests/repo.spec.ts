@@ -19,6 +19,7 @@ test.describe('Repositories', () => {
     await loggedInPage.goto(`/${testUser.username}/${testRepo}`, { waitUntil: 'domcontentloaded' });
 
     await loggedInPage.getByRole('button', { name: 'Code' }).click();
+    // CSS selector fallback: clone URL input has no stable accessible name in Gitea.
     await expect(loggedInPage.locator('.repo-clone-url')).toHaveValue(
       new RegExp(`/${testUser.username}/${testRepo}\\.git$`)
     );
