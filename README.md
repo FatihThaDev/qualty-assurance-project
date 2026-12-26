@@ -63,7 +63,7 @@ The automated tests expect a normal test user (separate from the admin account y
 
 1. Open [http://localhost:3000/user/sign_up](http://localhost:3000/user/sign_up) and register:
    - **Username:** `testuser`
-   - **Password:** `Secret123` (or your own - if you change it, also update `e2e/.env` / `api/.env`)
+   - **Password:** `Secret123` (or your own. If you change it, also update `e2e/.env` / `api/.env`)
    - Use any email address
 2. For the **API and E2E tests**, while logged in as `testuser`:
    - Create a repository named `test-repo` (click **+ => New Repository**, check **Initialize Repository**). Both API and UI tests use this repo.
@@ -107,7 +107,7 @@ If you don't want to use Docker:
 
 ## Quick Health Check
 
-Once your instance is up, verify it's good to go:
+Once your instance is up, verify it's running:
 
 ```bash
 # Check version
@@ -125,16 +125,16 @@ BioStock uses [Vitest](https://vitest.dev/) for unit tests. The tests live in th
 
 - **Framework:** Vitest
 - **Test files:** 2
-- **Total tests:** 14
+- **Total tests:** 15
 - **External services:** not used
-- **Mocks:** none for external dependencies; `vi.fn()` is used only for callback props
+- **Mocks:** none (tests don't use external services); `vi.fn()` is used for callback props
 
 ## How to run
 
-- Install vitest and other unit testing dependancies in root project folder (of BioStock, not this one):
+- In the root folder of [BioStock](https://github.com/FatihTheDev/biostock) (the folder with `package.json`, not `biostock/app`), install the dependencies:
 
 ```bash
-npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom
+npm ci
 ```
 
 - Run tests:
@@ -146,7 +146,7 @@ npm test
 - Run with coverage:
 
 ```bash
-npm run test:coverage
+npm run coverage
 ```
 
 Coverage is printed in the terminal and written to the `coverage/` folder.
@@ -167,7 +167,7 @@ All files                     |     100 |      100 |     100 |     100 |
 
 ### What coverage tells us
 
-Every statement, branch, and function in the tested files is executed by the tests. The validation rules and the search and input behaviour are covered.
+Every statement, branch, and function in the tested files is executed by the tests. The validation rules and the search and input component behaviour are covered.
 
 ### What coverage does not tell us
 
@@ -178,6 +178,8 @@ Coverage does not prove that the assertions are meaningful, that code is correct
 - the visual layout and accessibility.
 
 A high coverage number is not a replacement for code review or integration/end-to-end testing.
+
+Coverage only tells me that every line ran, not that I checked all the edges of the rules. For example, if the ingredient rule in `lib/schemas.ts` were changed from `min(1)` to `min(2)`, a valid one-letter ingredient like `"a"` would be wrongly rejected, yet all my tests with names like "Tomato" and "Salt" would still pass and coverage would still be 100%. That is why I added the test with `"a"`. So I treat the number as a list of missing tests, not as proof of quality.
 
 Project that unit tests are performed on is [`BioStock`](https://github.com/FatihTheDev/biostock)
 
